@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Comment traiter les objections — TMK Performances</title>
+<style>
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+  margin: 0; padding: 18px 14px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: #eef7f2;
+  color: #1a1a18; line-height: 1.55; font-size: 13px;
+  min-height: 100vh;
+  -webkit-user-select: none; user-select: none;
+}
+textarea, .can-select { -webkit-user-select: text; user-select: text; }
+
+.wrap { max-width: 1080px; margin: 0 auto; }
+
+/* ─── HEADER ─────────────────────────────────────────────── */
+.head {
+  background: #f0faf5;
+  border: 1px solid #c8dfd2;
+  border-radius: 14px;
+  padding: 16px 20px;
+  margin-bottom: 16px;
+  display: flex; align-items: center; gap: 14px;
+}
+.head-logo { height: 48px; flex-shrink: 0; }
+.head-text { flex: 1; min-width: 0; }
+.head-tag {
+  display: inline-block; padding: 3px 10px;
+  background: #7a3b8c; color: white;
+  font-size: 9.5px; font-weight: 700; letter-spacing: .6px;
+  text-transform: uppercase; border-radius: 10px;
+  margin-bottom: 6px;
+}
+.head-title {
+  font-family: Georgia, serif; font-size: 22px; font-weight: 700;
+  color: #2c7a50; margin: 0 0 4px; letter-spacing: -.3px;
+}
+.head-sub {
+  font-size: 12.5px; color: #5a6661; margin: 0;
+}
+
+/* ─── INTRO ─────────────────────────────────────────────── */
+.intro {
+  background: white;
+  border: 1px solid #d8c8e8;
+  border-left: 4px solid #7a3b8c;
+  border-radius: 10px;
+  padding: 14px 18px; margin-bottom: 22px;
+  font-size: 13px; color: #2a1a3a;
+  line-height: 1.6;
+}
+.intro strong { color: #5a1a7a; }
+.intro .steps {
+  margin-top: 8px; padding-left: 0; list-style: none;
+}
+.intro .steps li {
+  display: flex; align-items: flex-start; gap: 8px;
+  padding: 4px 0;
+}
+.intro .steps li::before {
+  content: counter(list-item);
+  background: #7a3b8c; color: white;
+  font-family: Georgia, serif; font-weight: 700;
+  width: 22px; height: 22px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 12px; flex-shrink: 0;
+  counter-increment: list-item;
+}
+.intro .steps { counter-reset: list-item; }
+
+/* ─── OBJECTION CARD ───────────────────────────────────── */
+.obj-card {
+  background: white;
+  border: 1px solid #c8dfd2;
+  border-radius: 14px;
+  margin-bottom: 18px;
+  overflow: hidden;
+}
+.obj-head {
+  background: linear-gradient(90deg, #f4ecf6, #faf3fc);
+  padding: 14px 18px;
+  border-bottom: 1px solid #d8c8e8;
+  display: flex; align-items: center; gap: 14px;
+}
+.obj-num {
+  background: #7a3b8c; color: white;
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: Georgia, serif; font-weight: 700;
+  font-size: 17px; flex-shrink: 0;
+}
+.obj-phrase {
+  font-family: Georgia, serif; font-style: italic;
+  font-size: 19px; font-weight: 700;
+  color: #5a1a7a; flex: 1; min-width: 0;
+}
+
+/* Zones d'écriture (2 colonnes) */
+.obj-zones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  padding: 16px 18px;
+}
+@media (max-width: 720px) {
+  .obj-zones { grid-template-columns: 1fr; }
+}
+
+.zone {
+  display: flex; flex-direction: column;
+}
+.zone-label {
+  font-size: 11px; font-weight: 700;
+  color: #5a6661; text-transform: uppercase; letter-spacing: .06em;
+  margin-bottom: 7px;
+  display: flex; align-items: center; gap: 6px;
+  flex-wrap: wrap;
+}
+.zone-label .zone-hint {
+  font-weight: 400; text-transform: none; letter-spacing: 0;
+  color: #999; font-style: italic; font-size: 11px;
+}
+.zone-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 18px; height: 18px;
+  font-family: Georgia, serif;
+  font-weight: 700;
+  font-size: 11px;
+  border-radius: 50%;
+  color: white;
+}
+.zone-icon.ref { background: #2c7a50; }
+.zone-icon.que { background: #7a3b8c; }
+
+.zone-input {
+  width: 100%;
+  min-height: 110px;
+  padding: 10px 12px;
+  border: 1px solid #d8dcd6;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 12.5px;
+  line-height: 1.55;
+  resize: vertical;
+  background: white;
+  color: #1a1a18;
+  font-family: Georgia, serif;
+  font-style: italic;
+}
+.zone-input:focus {
+  outline: none; border-color: #2c7a50;
+  box-shadow: 0 0 0 3px rgba(44,122,80,.08);
+}
+.zone-input::placeholder {
+  color: #aaa; font-style: italic;
+}
+.zone-input:disabled {
+  background: #f5f7f5; color: #4a4a48; cursor: default;
+}
+.char-count {
+  text-align: right; font-size: 10.5px; color: #888;
+  margin-top: 4px;
+}
+
+/* Bouton valider */
+.btn-validate {
+  margin: 6px 18px 16px;
+  padding: 10px 22px;
+  background: #2c7a50; color: white;
+  border: 0; border-radius: 8px;
+  font-family: inherit; font-size: 12.5px; font-weight: 700;
+  cursor: pointer;
+  transition: .15s;
+  letter-spacing: .3px;
+}
+.btn-validate:hover {
+  background: #245d3d;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(44,122,80,.25);
+}
+.btn-validate:disabled {
+  background: #b8c4be; cursor: not-allowed;
+  transform: none; box-shadow: none;
+}
+.validate-err {
+  margin: 0 18px 6px;
+  padding: 9px 14px;
+  background: #fdf4f3;
+  color: #c44a3a;
+  border: 1px solid #e8b8b3;
+  border-left: 3px solid #c44a3a;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  animation: shake 0.4s;
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+/* Correction */
+.correction {
+  display: none;
+  background: #f4faf7;
+  border-top: 2px solid #2c7a50;
+  padding: 16px 18px;
+}
+.correction.visible { display: block; }
+
+.corr-title {
+  font-family: Georgia, serif; font-weight: 700;
+  font-size: 14.5px; color: #2c7a50;
+  margin-bottom: 12px;
+}
+
+.corr-block {
+  background: white;
+  border: 1px solid #c8dfd2;
+  border-radius: 8px;
+  padding: 11px 14px;
+  margin-bottom: 10px;
+}
+.corr-block-label {
+  font-size: 10px; font-weight: 700;
+  color: #2c7a50; text-transform: uppercase; letter-spacing: .07em;
+  margin-bottom: 6px;
+}
+.corr-text {
+  font-family: Georgia, serif;
+  font-size: 13px; line-height: 1.65;
+  color: #1a1a18;
+  font-style: italic;
+}
+.corr-list {
+  margin: 0; padding-left: 18px;
+  font-family: Georgia, serif;
+  font-size: 12.5px; line-height: 1.7;
+  color: #1a1a18;
+  font-style: italic;
+}
+.corr-list li { margin-bottom: 3px; }
+
+.corr-note {
+  background: #fdf9f0;
+  border-left: 3px solid #d4a045;
+  border-radius: 6px;
+  padding: 10px 14px;
+  font-size: 12px;
+  color: #2a1a3a;
+  line-height: 1.6;
+}
+.corr-note-title {
+  font-size: 10px; font-weight: 700;
+  color: #8a6a1a; text-transform: uppercase; letter-spacing: .07em;
+  margin-bottom: 4px;
+}
+.corr-note strong { color: #5a1a7a; }
+
+.footer {
+  text-align: center; padding: 18px 12px 12px;
+  font-size: 10.5px; color: #888;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <div class="head">
+    <img src="data:image/png;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCABjAOwDASIAAhEBAxEB/8QAHQABAAMBAAMBAQAAAAAAAAAAAAYHCAUBAwQCCf/EAE0QAAEDAwICBgUGCAsIAwAAAAECAwQABREGEgchCBMxQVFhFBUicYEyN1JikaFCc3R1sbKzwRYYIyQ1VnKCotHSFyYzNENTkpSTw/H/xAAaAQEAAgMBAAAAAAAAAAAAAAAAAQIDBAUG/8QALxEAAgIBAwIDBgYDAAAAAAAAAAECEQMEITESQQUT8CIyUZHR4RQjUnGBwWGSof/aAAwDAQACEQMRAD8A2XSlKAUpSgFK9cl9mMwuRJebZZbG5bjiglKR4knkBVRas472dq4psmiLbI1Td3VbGgwCGd39rGVfAY86vDHKb9lGfDp8ud1BX6+JcNfG1dLe9NVDYmNPSE/LQ2reUf2sfJ+NVY5brwq3i/cZdaMWqArmmzw5PoscfVccB3un6oOPfXRs/F7g3bmW7bbNT2mGwjkhDbC22x8doHxpJRjtdsjJDHj26rf+OPn39blnUr5bTcrfdoDc+1zo82I6MoeYcC0K9xHKvqqhhFKUoBSlKAUpSgFKUoBSlKAUpSgFKUoBSlKAUpSgFKUoBSlKAVD+J/ESwaAtYk3RwvTHgfRYTRHWvHx+qnxUeXvPKvHFzXcHQGlXLo+lL8x0lqFGJx1zmO/wSO0nw94rFGpL3c9Q3mTer1LXKmSFbnHFdgHclI7kjuArc0ul832pcHX8M8MepfXP3V/0mmoNV674wanj2VsqKJDn83t0dRSw0kdq3D+FgcypXwA7K01wk4Z2Xh/aglhKZd2eSPSpy0+0v6qfooHh39prgdGrQLeldHt3qcwBeLs2l1wqHNlk80Njw5e0fM+VWzTU50/y4bRQ8R1qb8jDtBfDv6+5gPjzqyZrDibdpUh9a4cKQuJBaJ9lttCinIHcVEEk+flUFrr63hvW/Wt9gyElLzFykIWCO/rFVyK5rOAy4+iTqybY+J0ewdev1ZeUracYJ9kPJSVIWB3HkUnxz5Vsi8T2rZbXprwJS2OSR2qPcPtrCnRzhvTeNmmUMpJLUlT6/JKG1Emtp8RkrVplZTnCXUFXuz/+Va2otmROotkYf1teVulTYjNIzyTs3feTUl0dqVV4cXElNIbkoTuBR8lY7/carSpFw6SpWp0KSCQlpZV5DkK1seSXUtzDCcuos6lKVum0Vlxs4uxOGUu1x5NjkXM3BDi0lp9LezYUjnkHOd33VXn8a21/1Kn/APuo/wBNT3jnwhHE6ZaZBvyrX6vbdRtEbrd+8pOflDGNv31nvjbwVHDbTMW8jUSrmZEtMbqjFDeMpUrdncfo9nnVHZSTkix/41tr/qVP/wDdR/prsaJ6SNv1Pq+1ada0nNjLuMlLCXlS0KCCQeZAHPsrOPB/RI4g61b02bibdvjuPdcGusxsxyxkdufGtC6F6Nw0xrO0ai/hcqV6ukpf6kwQnrMA8s7zjtonJkJyZ2uKvHyDoLWknTL+mZc9bDTbhfbkpQDvTnGCO6pLwY4q2fiZBmrhxHbdNhLAeiPOBath+SsEdoPMeRFZk6W3z4XL8ki/s6hXDTWFw0LrKFqK35X1KtkhnPJ9k/LQfhzHgQDTqpjqaZ/RKoPxi4lWjhrYWLhPYcmyZTvVRobSwlbuOalZPYEjtPmB31IIGprJN0g3qxme0LOuL6X6Qo4CWwMknwIwQR4jFYS4xa6l8Qdbyr47vbhI/kbewr/pMA8sj6SvlHzOO6pk6LSlSNKcO+kRA1jrS26ZZ0tMhuTlqSH1ykKSjCCrmAOfZUt42cUo3DGLa35NmfuYuDjjaQ08lvZsAOTkHOc1lDo2fPjpn8c7+xXVwdOj+itJ/lMj9RFQm6sqpPpsnnBnjTD4lahmWePp+TbVRYvpJcdkJcChuCcYAHjVjamvUDTtgnXy6PBmHCZU86o+A7h4knkB4kVlToRfONe/zT/9qa+7picQ/WF1b0Da38xYSg9clJPJb3ahr3JHM+ZHhUqW1kqW1neR0rLctSUN6HuS1qIShImIKlEnAAG3tNaFssmXMtESXOgqgSXmkrdiqcCyyojO0qHIkVlDoi8N/Xl9OuLsxm3W1zbBQscnpA7V+5H6x8q11SN9yY2+RSlKsWFKV65a1NxXnEfKShRHvAoDF3SF1W7qniXPCXSqDbFGFFSDy9k+2r3lWfgBUa4eWlF+15YrO6MtSpzaHR9QHKvuBriPOLefdeczvccUtWfEkk1LeCktuFxa0y+6QEenJbJPYN4KR95Feg6fLx1Hsj3zh5GmcYdl/RudICUhKQAAMADurzSqz4q8atI6AfVbpC3bpeAMmDEwS3ns6xR5Iz4cz5V5+zwDdclUdK7hPc3L07rvTcFyWzIQPWcdlO5ba0jAdCRzIIACscxjPecZtaSt19LDSFuPKO0NoSVLJ8MDnmr9vHSl1a+4oWrTtnhN59nr1uPL+OCkVH2OkLrZmaZiLTpYPk5LgtxCz/eCs1jdMxNxbLb6KXCufpZiRq7UkVUa6TGupiRXB7cdkkEqUO5SiBy7gPM1e82MzMiOxX07mnUlKh5VlrT/AEqby06lN/0rCkNfhLhPqbX78LyD9oq6tI6z0rxVtC16fvMqNKYGXoqldW81n6aM+0nzBI86m1WxdNVSPlnaLu7MktxktSGs+yvrAk48wf3VLdH6fFljrW8tLkt7G9SexI+iKru8Q5tsuDkSU4suJ5hQWcKHcRXiHdblDWFRp0hvHdvJB+B5VqxnGErowKUYvguOlR7RmoTeWVsyUpTLZAKtvYtPiPCpDW5GSkrRsppq0KobptfNra/zsj9m5V81Q3Ta+bW1/nZH7NykuCJcFQ9ED56o/wCb5H6E1tesUdED56o/5vkfoTW16iHBEODEXS2+fC5fkkX9nUGc0pcP9nsfWrILsBVwcgSMDmwtISUE+StxGe4jHfU56W3z4XL8ki/s6troo2S3aj4DXmx3VgPQptykNOoPgUN8x4EHBB7iBVatlatszfH1tqFjh9I0K1MIs0iUJK2/wvEoB+gVYUR4jzNeu2aVuE3Q951eQWrdbXmY4UU/8Z1xYG1P9kHJPmBU7ndHniQ1qRy2Rba09AEnqm7iZCAgtE8nCnO7kOZGO0VcfSC0zbdH9Gc6dtTe2NEfip3Ee04rrQVLV5k5NRT7kdL7lC9Gz58dM/jnf2K6uDp0f0VpP8pkfqIqn+jZ8+Omfxzv7FdXB06P6K0n+UyP1EVK90le6zMcOXNhuFyDLlRXFDBVHdUhRHgSkg4r1KWXXy7Jcec3r3OrzlxWT7Rye1Xb299Xr0KGmneIt6S60hwC1ZAUkHH8qnxr2dLrhwLDfka1tEcIttyWETUIT7LEjuV5BY/xA+NRW1kdO1mmeGY08NA2UaU2+pfREeiY7duOe762c7vPNSKskdEPiP6mvZ0Ldn8QLi4V29azyakHtb9y+76w861vWRO0ZYu0KUpUkihAIIIyD20pQGBuI1id01ru82V1JSI8tZayPlNqO5B+KSK4cd52NIakx1lDzK0uNqH4KknIP2itTdKHhy7qC1o1bZY5cudvb2ymUJyp9gc8jxUnmfME+VZWBBGRzFd7T5Vlgme70GqjqcKl34f7m0ZfEhp/gTN1/btqpDNvUot9vVyQNpSR5LI+GKwpJfkS5LsuW+t+S+suPOrOVLWTkqJ8SasbQ+pxAtV40ndZTzWnr8z1Mpbad6ornLa+lPfggbk948wK+y68AeIDMdE6yN23UVvdQFsyYEpI6xJ7DtXj7ia42rwPFPbg8f4roZ6bLsvZfH0KppUvlcL+I8YkPaIvg54yiMVj7U5r5xw81+SQNFagyDg/zBf+ValHLpkYruaC1LO0hrC26it7qkOxX0lwA8nGicLQfEFOfurtwOEXE2asIZ0VdUZ73kpaH2qIqe6Q6MutLhKaXqOZb7NECgXEoc694pzzACfZB+NSkyVFmiOJbSX2rdOZQpW9Kk5CcnaQCP31EGYUx44ahyHD9Von91XOy2lplDSPkoSEj3Cv1VZ4OqV2Xli6nZCNAWS5QrkubLjlhstFACiNxJI7vhU3pSssIKCpF4x6VQqueP8Aw9uHEfSkOz264RYLrE1MhS30KUkgJUMcu/2qkepX7wnUdog265IiMzEvBzMYOHKE7gQSeXbivVA1EuBJucHUEqOtcJ1lDb7DSgX+tSSlHVjJ6zkeQzkYPKpZL3Kr4IcCr5oHXzWo599t0xhEZ1ktMNLSoleMHJ5d1X5XHOp7KiE5LelqYbZeSy+HWloUytWNoWkjKQcjmcDn21zNR6vix9PenW5byVuy2obbjsF4hKlqSCvbtBUADkY5E8s0VIKkVVxq4DX3XnEGXqWDfrbDYfYZbDTzS1KBQnBORyqfcA9Az+HOi37FcZ8ac85OckhxhKkpAUlIA588+zUlRqC3w4sRmTMkTJTrPW4bhrLqkA4K1NpTlAz4gV7JGqLCxFiSl3BJZmJUqOtDalBzHakYB9r6vbyPLlSlyRSuzs1CeNujJmveH8nTcCbHhvvPNOB19JUkBCwojA591dt7VNnaVGQ45KS7KZU9HaMR3rHEpOFAJ25yOWR2gHPZXiNqywyHY6GZilpkLDSHQyvq+sPY2V4wlfdtJBzy7eVCdijuFXR71Bo/iDadSy9Q2yUxBWtS2mmnApWUKTyJ5d9TjpD8L7nxMh2Zi23SHANvddcWZCFK3haQBjb7qn9y1HabfKVHlvuIKCkOrDC1NtFXyd6wNqc5Hae+vNw1Da4NxNufde9M6sOpZQwtanE5xlIAO7B7cdmRmlKqIpVRU/R/4M3nhvqmfd7jeYE5uVC9HSiO2tKkneFZO7u5VbWq7FbtTacnWG6sh2HNZLTg7xnsUPAg4IPiK8fwhs/qZN39MHoil9Wk7Fby5u27NmN2/cCNuM57q9KdUWUxXX1SXGyy8mOtlbC0vB1QCko6sjcSQQQAOznRUiUktjNH8VjVLT++Nq+1pLa9zTnUuBYwcpVy7D2Hl31p7SrN5jadgx9QSo0u6NNBEl+OkpQ6octwB5jPaR45r1jUln9BdlqkrQlp0MraUysOpcOMI6vG7ccjAxzr6rPdIV2jrfhOKUlt1TLiVtqQptae1KkqAIIzRJIJJcH20pSpJFKUoBWe+OfA5U1+RqXRMdIkLJclW1OAHD2lbXcFHvT2Hu58joSlZMWWWKVxNjS6rJpp9cH9z+dT7TrD7jD7TjLzailxtxJSpCh2gg8wasDhDxWvegJAi4VcLI4rLsJSsFsntU0fwT5dh8u2tOcS+FmltdNl6fGMS5BOET4wCXR4BXcseR+GKzVr/grrTSqnJDET11bk5IkQkkrSPrN/KHwyK6sNRizx6ZHqMOv0uuh5eTZvs/6fpmrdDa007rS2CdYbgh/AHWsq9l1k+C0do9/Z4GpDX88bTcrhZ7kida5siBNZPJ1lZQtJ8D/kavPQXSOuEQNxNZW305sYHpsMBLo81Nnkr4Ee6tXNoZR3huczV+CZIe1h3Xw7/c03Sozo/X2kNWNpNjvkV90jnHUrY8nyKFYNSatGUXF00cScJQfTJUxSlKgqKUpQET1hFE7VenmXItxWw2X1OvRg4lLZUjanctBGOfn769GotOs2/wBVSrVBlmPFmOPS24bqg+vrG1ILuc7lqGRkZJxnHYBUzpSiKIBf4kd3Tdzeh2m+yXpLsVpRktuOLeQh0L5IUchIBVzIHb3129eOOm1QCxDmyFesIrpSwwpakoQ6laiQOzABqSUqKFEYccftGrLhcHoEyTFnxmA27HZLhbU3vBbUke0M7gQcYyVdlciFDmR59gdlWuWnrrvLnKbSz1giJdQ6EbyMhJysZ8Co+Gan1KkURy6l06+sqkw5a2m4kpK30sktoKy3tBV2DOxX3eNcd+NMTo66x026Z1zd8U/1aWTucR6aHd6B+ENvPl51O6UFFf6yVfrlA1Bb/RrrlTK0QWIrCQ28gtg7lOKB5k5BTkHlgA5zXXjrdd1/EkegzksKsxR1y46koSsrSrYT3KwOypTSoFEAREuEaUud6rmPpgagflLZS3zcacbUkON55L27s4HPt76+rUSHLlLtt5i2y7JYhSl+kJaQWH3EraKA6lOQpW3kMHBwTgHFTWlKFEGmwre5CdlJs+on+tlsJXIUtwSGwgKKXmwTvwkqIxgZ3HkRXc0X6x9BlendepsyVeiuyWUtPut7U+04lIA3Z3DOASACRmu7SlChSlKkkUpSgFKUoBSlKAieseHOjNW7l3qxRnJBH/MtDqnh/fTgn45qodUdGdBUp3TGo1IGcpYuDe4Dy3p5/dWiqVmx6jJj91m5g1+owbQlt8OTFN+4L8SLK51nqBc1KDlLsB4OH3gclD7K/Nq4icUtFLEd243VptHL0e6R1OJA8PbGR8DW2K/D7LL7ZbfabdQe1K0gj7DWx+N6lU4pnQXjTmqzY1L1/JmjT/SbuKAlF801FlAci5CkFs+/arI++p1aOkToGYlImouttWe3rY29I+KCf0VO7noHRNzJM3SlndJ/C9EQk/aADUfmcEeGUnP+7TbBP/ZkOo/QqquemlzFoxSzeHZOcbj+z+p99v4s8OJ2Oo1fbUk9zqy0f8QFd6LqrTEoAxtR2h7P0JrZ/fVfP9Hvhw7nbFuTWfoTVfvzXzK6OPDonI9cDyEwf6ao44OzfyMLhoHxOS/hfUtdFztqxlFwiKHk8k/vr9G4QAMmdG/+VP8AnVVtdHbhw2rPVXZXkZpx9wroReA/DNggqsbz/wCOmOqB+G6qOOL9T+X3MTx6VcTf+q+pO5F/sUcZfvVtaA71ykJ/Sa5UniFodhexWqrS4v6DMhLqj8EZNfHbuFXDm3qCo2jbOCOYLjAcP+LNSi32u2W5O2326HESO5hhKB9wqr8tcX6+ZjfkLi38l9TlxtVw5pHq23Xeak9i0QVto/8AJwJFdWE9MeJVIhiMnuCnQpX2Dl99fVSqNrsjFJx7IUpSoKClKUApSlAKUpQClKUApSlAKUpQClKUApSlAKUpQClKUApSlAKUpQClKUApSlAKUpQClKUApSlAKUpQClKUB//Z" alt="TMK" class="head-logo">
+    <div class="head-text">
+      <span class="head-tag">Exercice · Question ouverte</span>
+      <h1 class="head-title">Comment traiter les objections</h1>
+      <p class="head-sub">Entraînement pratique — Reformulation & question pour creuser</p>
+    </div>
+  </div>
+
+  <!-- INTRO -->
+  <div class="intro">
+    <strong>Exercice d'entraînement.</strong> Pour chaque objection ci-dessous, vous rédigez :
+    <ol class="steps">
+      <li><span>La <strong>reformulation</strong> de l'objection — pour prouver que vous avez bien écouté et entendu le frein du client.</span></li>
+      <li><span>Une <strong>question pertinente</strong> qui vous permet de creuser l'objection — pour isoler la vraie préoccupation derrière la première phrase.</span></li>
+    </ol>
+    <p style="margin-top:10px;margin-bottom:0">Cliquez sur <strong>« Valider mon travail »</strong> pour révéler la correction-type. Vous pouvez traiter les objections dans l'ordre que vous voulez.</p>
+  </div>
+
+  
+  <!-- ╔═══ OBJECTION 1 ═══╗ -->
+  <div class="obj-card" id="card1">
+    <div class="obj-head">
+      <div class="obj-num">1</div>
+      <div class="obj-phrase">« C'est trop cher »</div>
+    </div>
+
+    <div class="obj-zones">
+      <div class="zone">
+        <div class="zone-label">
+          <span class="zone-icon ref">↻</span>
+          <span>Reformulation</span>
+          <span class="zone-hint">— Réécrivez avec vos mots</span>
+        </div>
+        <textarea class="zone-input" id="ref1"
+                  placeholder="Si je comprends bien…&#10;Si je vous entends bien…&#10;Donc, vous me dites que…"
+                  oninput="updateChar(1,'ref')"></textarea>
+        <div class="char-count" id="cc-ref1">0 caractère</div>
+      </div>
+
+      <div class="zone">
+        <div class="zone-label">
+          <span class="zone-icon que">?</span>
+          <span>Question pour creuser</span>
+          <span class="zone-hint">— Question ouverte</span>
+        </div>
+        <textarea class="zone-input" id="que1"
+                  placeholder="« Pour bien vous conseiller, pourriez-vous me préciser… ? »&#10;« Qu'est-ce qui vous fait dire cela ? »"
+                  oninput="updateChar(1,'que')"></textarea>
+        <div class="char-count" id="cc-que1">0 caractère</div>
+      </div>
+    </div>
+
+    <div id="err1" class="validate-err" style="display:none">⚠ Rédigez une reformulation ET une question avant de valider.</div>
+    <button id="btn1" class="btn-validate" onclick="validate(1)">Valider mon travail</button>
+
+    <!-- CORRECTION (cachée par défaut) -->
+    <div class="correction" id="corr1">
+      <div class="corr-title">✓ Correction-type</div>
+
+      <div class="corr-block">
+        <div class="corr-block-label">↻ Reformulation modèle</div>
+        <div class="corr-text">Si je vous entends bien, le tarif vous semble élevé par rapport au budget que vous aviez en tête ou au gain que vous espérez en tirer. C'est bien ça ?</div>
+      </div>
+
+      <div class="corr-block">
+        <div class="corr-block-label">? Questions pertinentes possibles</div>
+        <ul class="corr-list">
+          <li>« Par rapport à quoi vous semble-t-il élevé ? »</li><li>« Quel budget aviez-vous prévu pour ce poste ? »</li><li>« Si on mettait le prix de côté un instant, le reste du produit vous convient-il ? »</li>
+        </ul>
+      </div>
+
+      <div class="corr-note">
+        <div class="corr-note-title">💡 Point pédagogique</div>
+        L'objection « prix » cache rarement uniquement le prix. C'est très souvent un <strong>manque de visibilité sur le retour sur investissement</strong> ou un <strong>budget mal positionné</strong>. Creuser permet d'isoler la vraie source du blocage.
+      </div>
+    </div>
+  </div>
+
+  <!-- ╔═══ OBJECTION 2 ═══╗ -->
+  <div class="obj-card" id="card2">
+    <div class="obj-head">
+      <div class="obj-num">2</div>
+      <div class="obj-phrase">« J'ai déjà du stock »</div>
+    </div>
+
+    <div class="obj-zones">
+      <div class="zone">
+        <div class="zone-label">
+          <span class="zone-icon ref">↻</span>
+          <span>Reformulation</span>
+          <span class="zone-hint">— Réécrivez avec vos mots</span>
+        </div>
+        <textarea class="zone-input" id="ref2"
+                  placeholder="Si je comprends bien…&#10;Si je vous entends bien…&#10;Donc, vous me dites que…"
+                  oninput="updateChar(2,'ref')"></textarea>
+        <div class="char-count" id="cc-ref2">0 caractère</div>
+      </div>
+
+      <div class="zone">
+        <div class="zone-label">
+          <span class="zone-icon que">?</span>
+          <span>Question pour creuser</span>
+          <span class="zone-hint">— Question ouverte</span>
+        </div>
+        <textarea class="zone-input" id="que2"
+                  placeholder="« Pour bien vous conseiller, pourriez-vous me préciser… ? »&#10;« Qu'est-ce qui vous fait dire cela ? »"
+                  oninput="updateChar(2,'que')"></textarea>
+        <div class="char-count" id="cc-que2">0 caractère</div>
+      </div>
+    </div>
+
+    <div id="err2" class="validate-err" style="display:none">⚠ Rédigez une reformulation ET une question avant de valider.</div>
+    <button id="btn2" class="btn-validate" onclick="validate(2)">Valider mon travail</button>
+
+    <!-- CORRECTION (cachée par défaut) -->
+    <div class="correction" id="corr2">
+      <div class="corr-title">✓ Correction-type</div>
+
+      <div class="corr-block">
+        <div class="corr-block-label">↻ Reformulation modèle</div>
+        <div class="corr-text">Si je comprends bien, votre rayon est déjà bien fourni et vous ne voyez pas de place immédiate pour un nouveau référencement. C'est bien ça ?</div>
+      </div>
+
+      <div class="corr-block">
+        <div class="corr-block-label">? Questions pertinentes possibles</div>
+        <ul class="corr-list">
+          <li>« Quel volume de stock vous reste-t-il ? Pour combien de semaines ? »</li><li>« Quand prévoyez-vous votre prochaine commande sur cette catégorie ? »</li><li>« Vos rotations actuelles vous satisfont-elles ? »</li>
+        </ul>
+      </div>
+
+      <div class="corr-note">
+        <div class="corr-note-title">💡 Point pédagogique</div>
+        Cette objection est typique des 95 % de <strong>réfutables</strong>. Le timing est négociable, l'objectif est de <strong>fixer un prochain rendez-vous</strong> au bon moment du cycle commande.
+      </div>
+    </div>
+  </div>
+
+  <!-- ╔═══ OBJECTION 3 ═══╗ -->
+  <div class="obj-card" id="card3">
+    <div class="obj-head">
+      <div class="obj-num">3</div>
+      <div class="obj-phrase">« Je n'ai pas la clientèle pour ce genre de produit »</div>
+    </div>
+
+    <div class="obj-zones">
+      <div class="zone">
+        <div class="zone-label">
+          <span class="zone-icon ref">↻</span>
+          <span>Reformulation</span>
+          <span class="zone-hint">— Réécrivez avec vos mots</span>
+        </div>
+        <textarea class="zone-input" id="ref3"
+                  placeholder="Si je comprends bien…&#10;Si je vous entends bien…&#10;Donc, vous me dites que…"
+                  oninput="updateChar(3,'ref')"></textarea>
+        <div class="char-count" id="cc-ref3">0 caractère</div>
+      </div>
+
+      <div class="zone">
+        <div class="zone-label">
+          <span class="zone-icon que">?</span>
+          <span>Question pour creuser</span>
+          <span class="zone-hint">— Question ouverte</span>
+        </div>
+        <textarea class="zone-input" id="que3"
+                  placeholder="« Pour bien vous conseiller, pourriez-vous me préciser… ? »&#10;« Qu'est-ce qui vous fait dire cela ? »"
+                  oninput="updateChar(3,'que')"></textarea>
+        <div class="char-count" id="cc-que3">0 caractère</div>
+      </div>
+    </div>
+
+    <div id="err3" class="validate-err" style="display:none">⚠ Rédigez une reformulation ET une question avant de valider.</div>
+    <button id="btn3" class="btn-validate" onclick="validate(3)">Valider mon travail</button>
+
+    <!-- CORRECTION (cachée par défaut) -->
+    <div class="correction" id="corr3">
+      <div class="corr-title">✓ Correction-type</div>
+
+      <div class="corr-block">
+        <div class="corr-block-label">↻ Reformulation modèle</div>
+        <div class="corr-text">Si je vous entends bien, vous estimez que votre clientèle actuelle ne serait pas réceptive à ce type de produit. C'est bien ça ?</div>
+      </div>
+
+      <div class="corr-block">
+        <div class="corr-block-label">? Questions pertinentes possibles</div>
+        <ul class="corr-list">
+          <li>« Avez-vous déjà eu des demandes spontanées pour ce type de produits ? »</li><li>« Qui sont vos clients principaux aujourd'hui ? Quel est leur profil type ? »</li><li>« Sur quoi vous appuyez-vous pour faire cette analyse ? »</li>
+        </ul>
+      </div>
+
+      <div class="corr-note">
+        <div class="corr-note-title">💡 Point pédagogique</div>
+        Cette objection contient souvent une <strong>perception non vérifiée</strong>. Beaucoup de clients sous-estiment l'évolution de leur fréquentation ou les niches latentes dans leur zone de chalandise.
+      </div>
+    </div>
+  </div>
+
+  <!-- ╔═══ OBJECTION 4 ═══╗ -->
+  <div class="obj-card" id="card4">
+    <div class="obj-head">
+      <div class="obj-num">4</div>
+      <div class="obj-phrase">« Je travaille avec votre concurrent »</div>
+    </div>
+
+    <div class="obj-zones">
+      <div class="zone">
+        <div class="zone-label">
+          <span class="zone-icon ref">↻</span>
+          <span>Reformulation</span>
+          <span class="zone-hint">— Réécrivez avec vos mots</span>
+        </div>
+        <textarea class="zone-input" id="ref4"
+                  placeholder="Si je comprends bien…&#10;Si je vous entends bien…&#10;Donc, vous me dites que…"
+                  oninput="updateChar(4,'ref')"></textarea>
+        <div class="char-count" id="cc-ref4">0 caractère</div>
+      </div>
+
+      <div class="zone">
+        <div class="zone-label">
+          <span class="zone-icon que">?</span>
+          <span>Question pour creuser</span>
+          <span class="zone-hint">— Question ouverte</span>
+        </div>
+        <textarea class="zone-input" id="que4"
+                  placeholder="« Pour bien vous conseiller, pourriez-vous me préciser… ? »&#10;« Qu'est-ce qui vous fait dire cela ? »"
+                  oninput="updateChar(4,'que')"></textarea>
+        <div class="char-count" id="cc-que4">0 caractère</div>
+      </div>
+    </div>
+
+    <div id="err4" class="validate-err" style="display:none">⚠ Rédigez une reformulation ET une question avant de valider.</div>
+    <button id="btn4" class="btn-validate" onclick="validate(4)">Valider mon travail</button>
+
+    <!-- CORRECTION (cachée par défaut) -->
+    <div class="correction" id="corr4">
+      <div class="corr-title">✓ Correction-type</div>
+
+      <div class="corr-block">
+        <div class="corr-block-label">↻ Reformulation modèle</div>
+        <div class="corr-text">Si je comprends bien, vous avez une relation établie avec un autre fournisseur, et la solution actuelle vous convient sur l'essentiel. C'est bien ça ?</div>
+      </div>
+
+      <div class="corr-block">
+        <div class="corr-block-label">? Questions pertinentes possibles</div>
+        <ul class="corr-list">
+          <li>« Depuis combien de temps travaillez-vous ensemble ? »</li><li>« Qu'appréciez-vous particulièrement dans cette collaboration ? »</li><li>« Y a-t-il des points sur lesquels vous aimeriez avoir un meilleur service ? »</li>
+        </ul>
+      </div>
+
+      <div class="corr-note">
+        <div class="corr-note-title">💡 Point pédagogique</div>
+        Surtout, <strong>ne PAS attaquer le concurrent</strong>. Reconnaître la relation établie et chercher les <strong>zones d'amélioration ou de complémentarité</strong> — pas de substitution brutale.
+      </div>
+    </div>
+  </div>
+
+  <!-- ╔═══ OBJECTION 5 ═══╗ -->
+  <div class="obj-card" id="card5">
+    <div class="obj-head">
+      <div class="obj-num">5</div>
+      <div class="obj-phrase">« J'ai tout ce qu'il me faut »</div>
+    </div>
+
+    <div class="obj-zones">
+      <div class="zone">
+        <div class="zone-label">
+          <span class="zone-icon ref">↻</span>
+          <span>Reformulation</span>
+          <span class="zone-hint">— Réécrivez avec vos mots</span>
+        </div>
+        <textarea class="zone-input" id="ref5"
+                  placeholder="Si je comprends bien…&#10;Si je vous entends bien…&#10;Donc, vous me dites que…"
+                  oninput="updateChar(5,'ref')"></textarea>
+        <div class="char-count" id="cc-ref5">0 caractère</div>
+      </div>
+
+      <div class="zone">
+        <div class="zone-label">
+          <span class="zone-icon que">?</span>
+          <span>Question pour creuser</span>
+          <span class="zone-hint">— Question ouverte</span>
+        </div>
+        <textarea class="zone-input" id="que5"
+                  placeholder="« Pour bien vous conseiller, pourriez-vous me préciser… ? »&#10;« Qu'est-ce qui vous fait dire cela ? »"
+                  oninput="updateChar(5,'que')"></textarea>
+        <div class="char-count" id="cc-que5">0 caractère</div>
+      </div>
+    </div>
+
+    <div id="err5" class="validate-err" style="display:none">⚠ Rédigez une reformulation ET une question avant de valider.</div>
+    <button id="btn5" class="btn-validate" onclick="validate(5)">Valider mon travail</button>
+
+    <!-- CORRECTION (cachée par défaut) -->
+    <div class="correction" id="corr5">
+      <div class="corr-title">✓ Correction-type</div>
+
+      <div class="corr-block">
+        <div class="corr-block-label">↻ Reformulation modèle</div>
+        <div class="corr-text">Si je vous entends bien, vous estimez que votre offre actuelle couvre déjà l'ensemble des besoins de vos clients. C'est bien ça ?</div>
+      </div>
+
+      <div class="corr-block">
+        <div class="corr-block-label">? Questions pertinentes possibles</div>
+        <ul class="corr-list">
+          <li>« Sur quels critères jugez-vous votre gamme complète aujourd'hui ? »</li><li>« Vos clients vous demandent-ils parfois des produits que vous ne référencez pas ? »</li><li>« Sur quelles catégories réalisez-vous vos meilleures marges actuellement ? »</li>
+        </ul>
+      </div>
+
+      <div class="corr-note">
+        <div class="corr-note-title">💡 Point pédagogique</div>
+        Cette phrase est souvent une <strong>politesse pour clore vite</strong>. La question doit ouvrir un angle inattendu : une niche manquante, une opportunité non perçue, une marge à optimiser.
+      </div>
+    </div>
+  </div>
+
+  <!-- ╔═══ OBJECTION 6 ═══╗ -->
+  <div class="obj-card" id="card6">
+    <div class="obj-head">
+      <div class="obj-num">6</div>
+      <div class="obj-phrase">« Je ne suis pas convaincu de votre produit »</div>
+    </div>
+
+    <div class="obj-zones">
+      <div class="zone">
+        <div class="zone-label">
+          <span class="zone-icon ref">↻</span>
+          <span>Reformulation</span>
+          <span class="zone-hint">— Réécrivez avec vos mots</span>
+        </div>
+        <textarea class="zone-input" id="ref6"
+                  placeholder="Si je comprends bien…&#10;Si je vous entends bien…&#10;Donc, vous me dites que…"
+                  oninput="updateChar(6,'ref')"></textarea>
+        <div class="char-count" id="cc-ref6">0 caractère</div>
+      </div>
+
+      <div class="zone">
+        <div class="zone-label">
+          <span class="zone-icon que">?</span>
+          <span>Question pour creuser</span>
+          <span class="zone-hint">— Question ouverte</span>
+        </div>
+        <textarea class="zone-input" id="que6"
+                  placeholder="« Pour bien vous conseiller, pourriez-vous me préciser… ? »&#10;« Qu'est-ce qui vous fait dire cela ? »"
+                  oninput="updateChar(6,'que')"></textarea>
+        <div class="char-count" id="cc-que6">0 caractère</div>
+      </div>
+    </div>
+
+    <div id="err6" class="validate-err" style="display:none">⚠ Rédigez une reformulation ET une question avant de valider.</div>
+    <button id="btn6" class="btn-validate" onclick="validate(6)">Valider mon travail</button>
+
+    <!-- CORRECTION (cachée par défaut) -->
+    <div class="correction" id="corr6">
+      <div class="corr-title">✓ Correction-type</div>
+
+      <div class="corr-block">
+        <div class="corr-block-label">↻ Reformulation modèle</div>
+        <div class="corr-text">Si je comprends bien, quelque chose dans le produit ne correspond pas à ce que vous attendiez — un point précis vous chiffonne. C'est bien ça ?</div>
+      </div>
+
+      <div class="corr-block">
+        <div class="corr-block-label">? Questions pertinentes possibles</div>
+        <ul class="corr-list">
+          <li>« Qu'est-ce qui vous laisse dubitatif précisément ? »</li><li>« Sur quel point en particulier attendiez-vous mieux ? »</li><li>« Quelles seraient les conditions pour que cela vous convienne ? »</li>
+        </ul>
+      </div>
+
+      <div class="corr-note">
+        <div class="corr-note-title">💡 Point pédagogique</div>
+        La pire chose est d'argumenter <strong>sans savoir sur quel point</strong>. C'est l'objection la plus floue, donc celle où il faut <strong>creuser le plus</strong> avant de répondre.
+      </div>
+    </div>
+  </div>
+
+  <!-- ╔═══ OBJECTION 7 ═══╗ -->
+  <div class="obj-card" id="card7">
+    <div class="obj-head">
+      <div class="obj-num">7</div>
+      <div class="obj-phrase">« J'ai des invendus dans une marque concurrente »</div>
+    </div>
+
+    <div class="obj-zones">
+      <div class="zone">
+        <div class="zone-label">
+          <span class="zone-icon ref">↻</span>
+          <span>Reformulation</span>
+          <span class="zone-hint">— Réécrivez avec vos mots</span>
+        </div>
+        <textarea class="zone-input" id="ref7"
+                  placeholder="Si je comprends bien…&#10;Si je vous entends bien…&#10;Donc, vous me dites que…"
+                  oninput="updateChar(7,'ref')"></textarea>
+        <div class="char-count" id="cc-ref7">0 caractère</div>
+      </div>
+
+      <div class="zone">
+        <div class="zone-label">
+          <span class="zone-icon que">?</span>
+          <span>Question pour creuser</span>
+          <span class="zone-hint">— Question ouverte</span>
+        </div>
+        <textarea class="zone-input" id="que7"
+                  placeholder="« Pour bien vous conseiller, pourriez-vous me préciser… ? »&#10;« Qu'est-ce qui vous fait dire cela ? »"
+                  oninput="updateChar(7,'que')"></textarea>
+        <div class="char-count" id="cc-que7">0 caractère</div>
+      </div>
+    </div>
+
+    <div id="err7" class="validate-err" style="display:none">⚠ Rédigez une reformulation ET une question avant de valider.</div>
+    <button id="btn7" class="btn-validate" onclick="validate(7)">Valider mon travail</button>
+
+    <!-- CORRECTION (cachée par défaut) -->
+    <div class="correction" id="corr7">
+      <div class="corr-title">✓ Correction-type</div>
+
+      <div class="corr-block">
+        <div class="corr-block-label">↻ Reformulation modèle</div>
+        <div class="corr-text">Si je vous entends bien, vous avez du stock qui ne tourne pas chez un concurrent, ce qui rend délicat le référencement d'une nouvelle marque tant que ce problème n'est pas résolu. C'est bien ça ?</div>
+      </div>
+
+      <div class="corr-block">
+        <div class="corr-block-label">? Questions pertinentes possibles</div>
+        <ul class="corr-list">
+          <li>« Quel volume d'invendus représente cette marque ? »</li><li>« Quelle action est prévue pour les écouler ? Promotion, retour fournisseur ? »</li><li>« Est-ce un problème récurrent ou exceptionnel sur ce concurrent ? »</li>
+        </ul>
+      </div>
+
+      <div class="corr-note">
+        <div class="corr-note-title">💡 Point pédagogique</div>
+        La question peut révéler une <strong>opportunité</strong> : si la marque concurrente performe mal, c'est peut-être le moment idéal pour proposer un échange (vous l'aidez à écouler, en contrepartie vous obtenez la visibilité).
+      </div>
+    </div>
+  </div>
+
+
+  <div class="footer">
+    TMK Performances — Comment traiter les objections · Mise en pratique
+  </div>
+
+</div>
+
+<script>
+/* ════════════════════════════════════════
+   COMPTEUR + ANTI-COPY-PASTE
+   ════════════════════════════════════════ */
+function updateChar(n, kind) {
+  const ta = document.getElementById(kind + n);
+  const cc = document.getElementById('cc-' + kind + n);
+  if (!ta || !cc) return;
+  cc.textContent = ta.value.length + ' caractère' + (ta.value.length > 1 ? 's' : '');
+  // Masquer l'erreur dès qu'on écrit suffisamment
+  const err = document.getElementById('err' + n);
+  if (err) {
+    const ref = document.getElementById('ref' + n);
+    const que = document.getElementById('que' + n);
+    if (ref && que && ref.value.trim().length >= 15 && que.value.trim().length >= 10) {
+      err.style.display = 'none';
+    }
+  }
+}
+
+// Anti-copy-paste sur toutes les zones
+document.querySelectorAll('.zone-input').forEach(ta => {
+  ta.addEventListener('paste', e => e.preventDefault());
+});
+
+/* ════════════════════════════════════════
+   VALIDATION PAR CARTE
+   ════════════════════════════════════════ */
+function validate(n) {
+  const ref = document.getElementById('ref' + n);
+  const que = document.getElementById('que' + n);
+  const err = document.getElementById('err' + n);
+  const btn = document.getElementById('btn' + n);
+  const corr = document.getElementById('corr' + n);
+
+  if (!ref || !que) {
+    console.error('validate: zones introuvables pour carte', n);
+    return;
+  }
+
+  // Vérif : au moins 15 caractères pour la reformulation, 10 pour la question
+  if (ref.value.trim().length < 15 || que.value.trim().length < 10) {
+    if (err) {
+      err.style.display = 'block';
+      err.scrollIntoView({behavior: 'smooth', block: 'center'});
+    }
+    return;
+  }
+
+  // Validation : verrouille + révèle correction
+  if (err) err.style.display = 'none';
+  ref.disabled = true;
+  que.disabled = true;
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = '✓ Travail validé pour cette objection';
+  }
+  if (corr) {
+    corr.classList.add('visible');
+    setTimeout(() => corr.scrollIntoView({behavior: 'smooth', block: 'start'}), 200);
+  }
+}
+</script>
+</body>
+</html>
